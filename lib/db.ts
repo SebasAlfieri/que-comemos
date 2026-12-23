@@ -232,3 +232,87 @@ export async function saveDish(
 export async function deleteDish(id: string) {
   await deleteDoc(doc(db, "dishes", id));
 }
+export type Delivery = {
+  id: string;
+  name: string;
+  phone: string;
+  social: string;
+  note: string;
+};
+
+export function watchDeliveries(
+  onChange: (items: Delivery[]) => void,
+  onError: (error: unknown) => void
+) {
+  return onSnapshot(
+    query(collection(db, "deliveries")),
+    (snap) => {
+      const items: Delivery[] = snap.docs
+        .map((d) => ({
+          id: d.id,
+          name: d.data().name as string,
+          phone: typeof d.data().phone === "string" ? d.data().phone : "",
+          social: typeof d.data().social === "string" ? d.data().social : "",
+          note: typeof d.data().note === "string" ? d.data().note : "",
+        }))
+        .filter((d) => typeof d.name === "string")
+        .sort((a, b) => a.name.localeCompare(b.name, "es"));
+      onChange(items);
+    },
+    onError
+  );
+}
+
+export async function saveDelivery(
+  id: string | null,
+  name: string,
+  phone: string,
+  social: string,
+  note: string
+) {
+  const nameSafe = normalizeName(name);
+  if (!nameSafe) return;
+  const data = {
+    name: nameSafe,
+    phone: phone.trim(),
+    social: social.trim(),
+    note: note.trim() || null,
+  };
+  if (id) await updateDoc(doc(db, "deliveries", id), data);
+  else
+    await addDoc(collection(db, "deliveries"), {
+      ...data,
+      createdAt: serverTimestamp(),
+    });
+}
+
+export async function deleteDelivery(id: string) {
+  await deleteDoc(doc(db, "deliveries", id));
+}
+
+export function phoneHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+// shortcut: asume celular argentino si no trae código de país (54); cambiar si cargan números de otro país
+export function whatsappHref(phone: string) {
+  let digits = phone.replace(/\D/g, "");
+  if (!digits.startsWith("54")) digits = `549${digits.replace(/^0/, "")}`;
+  return `https://wa.me/${digits}`;
+}
+
+export type SocialKind = "instagram" | "facebook" | "link";
+
+export function socialKind(social: string): SocialKind {
+  const v = social.trim().toLowerCase();
+  if (v.startsWith("@") || /instagram\.com|instagr\.am/.test(v)) return "instagram";
+  if (/facebook\.com|(^|[/.])fb\.(com|me|watch|gg)/.test(v)) return "facebook";
+  return "link";
+}
+
+/** "@usuario" se toma como Instagram; cualquier otra cosa, como link. */
+export function socialHref(social: string) {
+  const trimmed = social.trim();
+  if (trimmed.startsWith("@")) return `https://instagram.com/${trimmed.slice(1)}`;
+  return dishLinkHref(trimmed);
+}

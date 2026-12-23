@@ -145,8 +145,11 @@ export default function CocinaPage() {
 
   return (
     <>
-      <header className="page-header">
+      <header className="page-header page-header--row">
         <h1 className="page-title">{title}</h1>
+        <Link href="/ingredientes" className="btn btn--sm header-action">
+          🧅 Ingredientes
+        </Link>
         {/* <p className="page-subtitle">Qué tenemos en la heladera?</p> */}
       </header>
 

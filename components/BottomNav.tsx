@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/", label: "Hoy", icon: "🥘" },
+  { href: "/", label: "Heladera", icon: "🥘" },
   { href: "/platillos", label: "Platillos", icon: "🍳" },
-  { href: "/ingredientes", label: "Ingredientes", icon: "🧅" },
+  { href: "/delivery", label: "Delivery", icon: "🛵" },
 ];
 
 export default function BottomNav() {
@@ -17,7 +17,7 @@ export default function BottomNav() {
       {TABS.map((tab) => {
         const active =
           tab.href === "/"
-            ? pathname === "/"
+            ? pathname === "/" || pathname.startsWith("/ingredientes")
             : pathname.startsWith(tab.href);
         return (
           <Link
